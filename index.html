@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>متجر تطبيقاتنا</title>
 <meta name="description" content="متجر تطبيقاتنا: حمّل تطبيقاتنا لأندرويد مباشرة، مجاناً وبدون إعلانات.">
+<meta name="theme-color" content="#0e7c66">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/logo-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -14,18 +18,18 @@
 
 <nav class="topbar">
   <div class="wrap">
-    <a class="brand" href="./"><span class="logo">⚡</span> متجر تطبيقاتنا</a>
+    <a class="brand" href="./"><img class="logo" src="icons/logo-64.png" alt="شعار المتجر"> متجر تطبيقاتنا</a>
   </div>
 </nav>
 
 <div class="wrap">
 
-  <div class="hero">
-    <h1>متجر تطبيقاتنا</h1>
+  <div class="hero rise">
+    <h1>متجر تطبيقاتنا<span class="dot">.</span></h1>
     <p>تطبيقاتنا لأندرويد — تحميل مباشر، مجاني وبدون إعلانات.</p>
   </div>
 
-  <h2 class="section-title">التطبيقات <small id="apps-count"></small></h2>
+  <h2 class="section-title rise">التطبيقات <small id="apps-count"></small></h2>
   <div class="apps-grid" id="grid"></div>
 
   <footer>
@@ -34,6 +38,10 @@
 </div>
 
 <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
 function starsStr(avg) {
   const full = Math.round(avg || 0);
   return '★★★★★☆☆☆☆☆'.slice(5 - full, 10 - full);
@@ -44,8 +52,8 @@ fetch('apps.json')
   .then(data => {
     const apps = data.apps || [];
     document.getElementById('apps-count').textContent = apps.length ? '(' + apps.length + ')' : '';
-    document.getElementById('grid').innerHTML = apps.map(a => `
-      <a class="app-card" href="app/?id=${encodeURIComponent(a.id)}">
+    document.getElementById('grid').innerHTML = apps.map((a, i) => `
+      <a class="app-card rise" style="animation-delay:${Math.min(i * 70, 350)}ms" href="app/?id=${encodeURIComponent(a.id)}">
         <img src="${a.icon}" alt="أيقونة ${a.name}">
         <div class="ac-info">
           <div class="ac-name">${a.name}</div>

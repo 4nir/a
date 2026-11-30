@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تطبيق | متجر تطبيقاتنا</title>
 <meta name="description" content="حمّل التطبيق مباشرة من متجر تطبيقاتنا.">
+<meta name="theme-color" content="#0e7c66">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icons/logo-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -14,7 +18,7 @@
 
 <nav class="topbar">
   <div class="wrap">
-    <a class="brand" href="../"><span class="logo">⚡</span> متجر تطبيقاتنا</a>
+    <a class="brand" href="../"><img class="logo" src="../icons/logo-64.png" alt="شعار المتجر"> متجر تطبيقاتنا</a>
   </div>
 </nav>
 
@@ -24,7 +28,7 @@
 
   <div id="content" hidden>
 
-    <header class="apphead">
+    <header class="apphead rise">
       <img class="icon" id="a-icon" src="" alt="">
       <div class="info">
         <h1 id="a-name"></h1>
@@ -38,18 +42,18 @@
       </div>
     </header>
 
-    <div class="ratebar">
+    <div class="ratebar rise" style="animation-delay:70ms">
       <div class="cell"><div class="num" id="avg">—</div><div class="stars" id="avg-stars">☆☆☆☆☆</div><div class="lbl" id="votes">مفيش تقييمات لسه</div></div>
       <div class="cell"><div class="num" id="a-version"></div><div class="lbl">الإصدار الحالي</div></div>
       <div class="cell"><div class="num" id="a-size"></div><div class="lbl">حجم التحميل تقريباً</div></div>
     </div>
 
-    <section id="shots-sec" hidden>
+    <section id="shots-sec" class="rise" style="animation-delay:120ms" hidden>
       <h2>لقطات الشاشة</h2>
       <div class="shots" id="shots"></div>
     </section>
 
-    <section class="about">
+    <section class="about rise" style="animation-delay:170ms">
       <h2>عن التطبيق</h2>
       <p id="a-desc"></p>
       <ul class="feat" id="a-feat"></ul>
@@ -95,6 +99,10 @@
 </div>
 
 <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js').catch(() => {}));
+}
+
 const appId = new URLSearchParams(location.search).get('id');
 let APP = null;
 const state = { voted: 0 };
