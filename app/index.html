@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=4">
+<link rel="stylesheet" href="../style.css?v=5">
 </head>
 <body>
 
@@ -71,14 +71,17 @@
           <button data-s="4" aria-label="4 نجوم">★</button>
           <button data-s="5" aria-label="5 نجوم">★</button>
         </div>
-        <div class="thanks" id="thanks" hidden>شكراً! تقييمك اتسجل.</div>
+        <input class="rv-name" id="rv-name" type="text" maxlength="40" placeholder="اسمك (اختياري)">
+        <textarea class="rv-text" id="rv-text" maxlength="300" rows="3" placeholder="اكتب رأيك في التطبيق أو مشكلة واجهتك (اختياري)"></textarea>
+        <button class="btn rv-send" id="rv-send">إرسال التقييم</button>
+        <div class="thanks" id="thanks" hidden></div>
       </div>
     </section>
 
     <section id="reviews-sec" hidden>
-      <h2>المراجعات والتعليقات <small>بتسجيل دخول GitHub</small></h2>
-      <div class="reviews-note">المراجعات بتتدار عن طريق GitHub Discussions على صفحة المشروع. <b>اكتب رأيك في التطبيق أو مشكلة واجهتك.</b></div>
-      <div id="giscus-container"></div>
+      <h2>المراجعات <small id="rv-count"></small></h2>
+      <div class="rv-list" id="rv-list"></div>
+      <div class="rv-empty" id="rv-empty" hidden>مفيش مراجعات لسه. كون أول واحد يقيّم التطبيق!</div>
     </section>
 
     <section>
@@ -171,12 +174,30 @@ function renderApp() {
 
   document.getElementById('content').hidden = false;
 
-  try { state.voted = parseInt(localStorage.getItem(APP.id + '-vote') || '0', 10) || 0; } catch (e) {}
-  loadRating();
-  loadGiscus();
+  initRatings();
 }
 
-/* ===== Star ratings (Supabase) — يتفعّل من apps.json بعد الموافقة ===== */
+/* ===== Star ratings + reviews (Supabase) — بيانات الاتصال في apps.json ===== */
+function deviceId() {
+  let d = null;
+  try { d = localStorage.getItem('anir-device'); } catch (e) {}
+  if (!d) {
+    d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+    try { localStorage.setItem('anir-device', d); } catch (e) {}
+  }
+  return d;
+}
+
+function adminKey() {
+  const R = APP && APP.ratings;
+  if (!R || !R.admin) return null;
+  const fromUrl = new URLSearchParams(location.search).get('admin');
+  if (fromUrl) { try { sessionStorage.setItem('anir-admin', fromUrl); } catch (e) {} }
+  let k = fromUrl;
+  if (!k) { try { k = sessionStorage.getItem('anir-admin'); } catch (e) {} }
+  return k === R.admin ? k : null;
+}
+
 function paintStars(n) {
   document.querySelectorAll('#pick button').forEach(b => {
     b.classList.toggle('on', parseInt(b.dataset.s, 10) <= n);
@@ -186,55 +207,149 @@ function paintStars(n) {
   document.getElementById('avg-stars').textContent = '★★★★★☆☆☆☆☆'.slice(5 - full, 10 - full);
 }
 
-async function loadRating() {
+const RAT = { stars: 0, sending: false };
+
+async function sbFetch(path, opts) {
+  const R = APP.ratings;
+  opts = opts || {};
+  opts.headers = Object.assign({ apikey: R.anonKey, Authorization: 'Bearer ' + R.anonKey }, opts.headers || {});
+  const res = await fetch(R.url + '/rest/v1/' + R.table + path, opts);
+  if (!res.ok) throw new Error('sb ' + res.status);
+  return res;
+}
+
+async function loadRatings() {
   const R = APP.ratings;
   if (!R) return;
   document.getElementById('rate-sec').hidden = false;
   document.getElementById('rate-ask').textContent = 'إيه رأيك في ' + APP.name + '؟';
   try {
-    const res = await fetch(R.url + '/rest/v1/' + R.table + '?app=eq.' + APP.id + '&select=stars', {
-      headers: { apikey: R.anonKey, Authorization: 'Bearer ' + R.anonKey }
-    });
+    const res = await sbFetch('?app=eq.' + encodeURIComponent(APP.id) + '&select=id,device,stars,name,text,created_at&order=created_at.desc&limit=50');
     const rows = await res.json();
-    if (Array.isArray(rows) && rows.length) {
+    if (!Array.isArray(rows)) return;
+    if (rows.length) {
       const sum = rows.reduce((t, r) => t + r.stars, 0);
       const avg = sum / rows.length;
       const a = document.getElementById('avg');
       a.textContent = avg.toFixed(1);
       a.dataset.v = avg;
       document.getElementById('votes').textContent = rows.length + (rows.length >= 3 && rows.length <= 10 ? ' تقييمات' : ' تقييم');
-      paintStars(0);
+      paintStars(RAT.stars);
+    }
+    renderReviews(rows);
+    const mine = rows.find(r => r.device === deviceId());
+    if (mine) {
+      RAT.stars = mine.stars;
+      paintStars(RAT.stars);
+      document.getElementById('rv-name').value = mine.name || '';
+      document.getElementById('rv-text').value = mine.text || '';
+      document.getElementById('rv-send').textContent = 'تحديث تقييمك';
     }
   } catch (e) { /* ratings unavailable */ }
-  if (state.voted) {
-    paintStars(state.voted);
-    document.getElementById('thanks').hidden = false;
-    document.getElementById('thanks').textContent = 'تقييمك: ' + state.voted + ' من 5';
+}
+
+function renderReviews(rows) {
+  const withText = rows.filter(r => (r.text && r.text.trim()) || r.name);
+  document.getElementById('reviews-sec').hidden = false;
+  document.getElementById('rv-count').textContent = rows.length ? '(' + rows.length + ')' : '';
+  document.getElementById('rv-empty').hidden = withText.length > 0;
+  const list = document.getElementById('rv-list');
+  list.textContent = '';
+  const admin = adminKey();
+  withText.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'rv-card';
+    const head = document.createElement('div');
+    head.className = 'rv-head';
+    const who = document.createElement('span');
+    who.className = 'rv-who';
+    who.textContent = (r.name && r.name.trim()) || 'مستخدم';
+    const stars = document.createElement('span');
+    stars.className = 'rv-stars';
+    stars.textContent = '★★★★★☆☆☆☆☆'.slice(5 - r.stars, 10 - r.stars);
+    head.appendChild(who); head.appendChild(stars);
+    if (r.device === deviceId()) {
+      const me = document.createElement('span');
+      me.className = 'rv-me';
+      me.textContent = 'تقييمك';
+      head.appendChild(me);
+    }
+    if (r.created_at) {
+      const dt = document.createElement('span');
+      dt.className = 'rv-date';
+      try { dt.textContent = new Date(r.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+      head.appendChild(dt);
+    }
+    if (admin) {
+      const del = document.createElement('button');
+      del.className = 'rv-del';
+      del.textContent = 'حذف';
+      del.addEventListener('click', () => deleteReview(r.id, del));
+      head.appendChild(del);
+    }
+    card.appendChild(head);
+    if (r.text && r.text.trim()) {
+      const body = document.createElement('p');
+      body.className = 'rv-body';
+      body.textContent = r.text;
+      card.appendChild(body);
+    }
+    list.appendChild(card);
+  });
+}
+
+async function deleteReview(id, btn) {
+  btn.disabled = true;
+  try {
+    await sbFetch('?id=eq.' + id, { method: 'DELETE' });
+    loadRatings();
+  } catch (e) {
+    btn.disabled = false;
   }
 }
 
-document.getElementById('pick').addEventListener('click', async (e) => {
+document.getElementById('pick').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  const R = APP && APP.ratings;
-  if (!b || !R) return;
-  const s = parseInt(b.dataset.s, 10);
-  paintStars(s);
-  try {
-    await fetch(R.url + '/rest/v1/' + R.table, {
-      method: 'POST',
-      headers: { apikey: R.anonKey, Authorization: 'Bearer ' + R.anonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ app: APP.id, stars: s })
-    });
-    try { localStorage.setItem(APP.id + '-vote', String(s)); } catch (e2) {}
-    state.voted = s;
-    document.getElementById('thanks').hidden = false;
-    document.getElementById('thanks').textContent = 'شكراً! تقييمك اتسجل.';
-    loadRating();
-  } catch (e2) {
-    document.getElementById('thanks').hidden = false;
-    document.getElementById('thanks').textContent = 'التقييم مش متاح دلوقتي، جرب بعدين.';
-  }
+  if (!b || !APP || !APP.ratings) return;
+  RAT.stars = parseInt(b.dataset.s, 10);
+  paintStars(RAT.stars);
 });
+
+document.getElementById('rv-send').addEventListener('click', async () => {
+  if (!APP || !APP.ratings || RAT.sending) return;
+  const thanks = document.getElementById('thanks');
+  if (!RAT.stars) {
+    thanks.hidden = false;
+    thanks.textContent = 'اختار عدد النجوم الأول.';
+    return;
+  }
+  RAT.sending = true;
+  const btn = document.getElementById('rv-send');
+  btn.disabled = true;
+  const name = document.getElementById('rv-name').value.trim().slice(0, 40);
+  const text = document.getElementById('rv-text').value.trim().slice(0, 300);
+  try {
+    await sbFetch('?on_conflict=app,device', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ app: APP.id, device: deviceId(), stars: RAT.stars, name: name || null, text: text || null })
+    });
+    thanks.hidden = false;
+    thanks.textContent = 'شكراً! تقييمك اتسجل.';
+    document.getElementById('rv-send').textContent = 'تحديث تقييمك';
+    loadRatings();
+  } catch (e) {
+    thanks.hidden = false;
+    thanks.textContent = 'التقييم مش متاح دلوقتي، جرب بعدين.';
+  }
+  RAT.sending = false;
+  btn.disabled = false;
+});
+
+function initRatings() {
+  if (!APP.ratings) return;
+  loadRatings();
+}
 
 /* ===== Lightbox ===== */
 const lb = document.getElementById('lb');
@@ -284,26 +399,6 @@ lb.addEventListener('touchend', (e) => {
   else if (dx > 40) lbShow(lbIdx - 1);
 }, { passive: true });
 
-/* ===== Giscus reviews — يتفعّل من apps.json بعد الموافقة ===== */
-function loadGiscus() {
-  if (!APP.giscus) return;
-  document.getElementById('reviews-sec').hidden = false;
-  const g = document.createElement('script');
-  g.src = 'https://giscus.app/client.js';
-  g.async = true; g.crossOrigin = 'anonymous';
-  g.setAttribute('data-repo', APP.giscus.repo);
-  g.setAttribute('data-repo-id', APP.giscus.repoId);
-  g.setAttribute('data-category', APP.giscus.category);
-  g.setAttribute('data-category-id', APP.giscus.categoryId);
-  g.setAttribute('data-mapping', 'title');
-  g.setAttribute('data-strict', '0');
-  g.setAttribute('data-reactions-enabled', '1');
-  g.setAttribute('data-emit-metadata', '0');
-  g.setAttribute('data-input-position', 'top');
-  g.setAttribute('data-theme', 'light');
-  g.setAttribute('data-lang', 'ar');
-  document.getElementById('giscus-container').appendChild(g);
-}
 </script>
 </body>
 </html>

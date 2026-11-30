@@ -6,7 +6,10 @@
       "dev": "Anir",
       "tagline": "مدير تحميلات لأندرويد",
       "icon": "apps/tanzeel/icon.png",
-      "badges": ["مجاني", "بدون إعلانات"],
+      "badges": [
+        "مجاني",
+        "بدون إعلانات"
+      ],
       "version": "v4.1.3",
       "size": "8 ميجا",
       "sizeFull": "حوالي 8 ميجابايت",
@@ -33,8 +36,7 @@
         "apps/tanzeel/shot-4.jpg",
         "apps/tanzeel/shot-5.jpg"
       ],
-      "ratings": null,
-      "giscus": { "repo": "4nir/a", "repoId": "R_kgDOWA9ttg", "category": "General", "categoryId": "DIC_kwDOWA9tts4DMSe6" }
+      "ratings": null
     }
   ]
 }

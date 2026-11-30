@@ -1,4 +1,5 @@
 :root {
+  --line: #e3dccb;
   --bg: #f6f2e9;
   --card: #ffffff;
   --card-border: #e7dfce;
@@ -239,3 +240,24 @@ footer a { color: var(--emerald); text-decoration: none; font-weight: 700; direc
   .ratebar .stars { font-size: 13px; letter-spacing: 1px; }
   section { margin-top: 32px; }
 }
+
+/* ===== ratings & reviews (native) ===== */
+.ratebox .rv-name, .ratebox .rv-text {
+  width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line, #e3dccb); background: #fff; color: var(--ink);
+  font: inherit; font-size: 14px; resize: vertical; box-sizing: border-box;
+}
+.ratebox .rv-name:focus, .ratebox .rv-text:focus { outline: 2px solid var(--emerald); border-color: transparent; }
+.ratebox .rv-send { margin-top: 12px; width: 100%; border: none; cursor: pointer; }
+.ratebox .rv-send:disabled { opacity: .6; cursor: default; }
+.rv-list { display: flex; flex-direction: column; gap: 10px; }
+.rv-card { background: #fff; border-radius: 14px; padding: 12px 14px; border: 1px solid var(--line, #e3dccb); }
+.rv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rv-who { font-weight: 800; font-size: 14px; }
+.rv-stars { color: var(--amber); font-size: 13px; letter-spacing: 1px; }
+.rv-me { background: var(--emerald); color: #fff; font-size: 11px; font-weight: 700; border-radius: 20px; padding: 2px 8px; }
+.rv-date { color: var(--ink2); font-size: 12px; margin-inline-start: auto; }
+.rv-del { background: none; border: none; color: #c0392b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 6px; }
+.rv-body { margin: 8px 0 0; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+.rv-empty { color: var(--ink2); font-size: 14px; padding: 14px; text-align: center; background: #fff; border-radius: 14px; border: 1px dashed var(--line, #e3dccb); }
+#reviews-sec h2 small { color: var(--ink2); font-weight: 600; font-size: 14px; }
