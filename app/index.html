@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=3">
+<link rel="stylesheet" href="../style.css?v=4">
 </head>
 <body>
 
@@ -93,6 +93,14 @@
     </footer>
   </div>
 
+  <div class="lb" id="lb" hidden>
+    <button class="lb-close" id="lb-close" aria-label="إغلاق">✕</button>
+    <button class="lb-arrow prev" id="lb-prev" aria-label="اللي قبله">›</button>
+    <button class="lb-arrow next" id="lb-next" aria-label="اللي بعده">‹</button>
+    <img id="lb-img" src="" alt="">
+    <div class="lb-count" id="lb-count"></div>
+  </div>
+
   <div class="notfound" id="notfound" hidden>
     <h1>التطبيق مش موجود</h1>
     <p>اللينك ده مش شغال أو التطبيق اتشال. <a href="../">ارجع لكل التطبيقات</a></p>
@@ -144,7 +152,11 @@ function renderApp() {
   if ((APP.screenshots || []).length) {
     document.getElementById('shots-sec').hidden = false;
     document.getElementById('shots').innerHTML = APP.screenshots
-      .map((s, i) => '<img src="../' + s + '" alt="لقطة شاشة ' + (i + 1) + ' من تطبيق ' + APP.name + '">').join('');
+      .map((s, i) => '<img src="../' + s + '" alt="لقطة شاشة ' + (i + 1) + ' من تطبيق ' + APP.name + '" data-i="' + i + '">').join('');
+    document.getElementById('shots').addEventListener('click', (e) => {
+      const img = e.target.closest('img');
+      if (img) openLb(parseInt(img.dataset.i, 10));
+    });
   }
 
   document.getElementById('a-desc').textContent = APP.description || '';
@@ -224,6 +236,54 @@ document.getElementById('pick').addEventListener('click', async (e) => {
   }
 });
 
+/* ===== Lightbox ===== */
+const lb = document.getElementById('lb');
+const lbImg = document.getElementById('lb-img');
+let lbIdx = 0;
+let lbOpen = false;
+
+function lbShow(i) {
+  const n = APP.screenshots.length;
+  lbIdx = ((i % n) + n) % n;
+  lbImg.src = '../' + APP.screenshots[lbIdx];
+  lbImg.alt = 'لقطة شاشة ' + (lbIdx + 1) + ' من تطبيق ' + APP.name;
+  document.getElementById('lb-count').textContent = (lbIdx + 1) + ' / ' + n;
+}
+function openLb(i) {
+  lbShow(i);
+  lb.hidden = false;
+  requestAnimationFrame(() => lb.classList.add('show'));
+  lbOpen = true;
+  history.pushState({ lightbox: true }, '');
+}
+function closeLb(fromPop) {
+  if (!lbOpen) return;
+  lbOpen = false;
+  lb.classList.remove('show');
+  setTimeout(() => { lb.hidden = true; }, 190);
+  if (!fromPop) history.back();
+}
+window.addEventListener('popstate', () => { if (lbOpen) closeLb(true); });
+document.getElementById('lb-close').addEventListener('click', () => closeLb(false));
+document.getElementById('lb-prev').addEventListener('click', (e) => { e.stopPropagation(); lbShow(lbIdx - 1); });
+document.getElementById('lb-next').addEventListener('click', (e) => { e.stopPropagation(); lbShow(lbIdx + 1); });
+lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(false); });
+document.addEventListener('keydown', (e) => {
+  if (!lbOpen) return;
+  if (e.key === 'Escape') closeLb(false);
+  if (e.key === 'ArrowLeft') lbShow(lbIdx + 1);
+  if (e.key === 'ArrowRight') lbShow(lbIdx - 1);
+});
+let touchX = null;
+lb.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener('touchend', (e) => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (dx < -40) lbShow(lbIdx + 1);
+  else if (dx > 40) lbShow(lbIdx - 1);
+}, { passive: true });
+
 /* ===== Giscus reviews — يتفعّل من apps.json بعد الموافقة ===== */
 function loadGiscus() {
   if (!APP.giscus) return;
@@ -235,8 +295,7 @@ function loadGiscus() {
   g.setAttribute('data-repo-id', APP.giscus.repoId);
   g.setAttribute('data-category', APP.giscus.category);
   g.setAttribute('data-category-id', APP.giscus.categoryId);
-  g.setAttribute('data-mapping', 'specific');
-  g.setAttribute('data-term', 'مراجعات ' + APP.name);
+  g.setAttribute('data-mapping', 'title');
   g.setAttribute('data-strict', '0');
   g.setAttribute('data-reactions-enabled', '1');
   g.setAttribute('data-emit-metadata', '0');

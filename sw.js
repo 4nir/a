@@ -1,11 +1,11 @@
 /* Service worker — متجر تطبيقاتنا
    v2: code (HTML/CSS/JS/apps.json) is network-first so updates always reach
    clients; images are stale-while-revalidate. Old caches deleted on activate. */
-const CACHE = 'anir-store-v2';
+const CACHE = 'anir-store-v3';
 const PRECACHE = [
   './',
   'index.html',
-  'style.css?v=3',
+  'style.css?v=4',
   'apps.json',
   'manifest.webmanifest',
   'app/index.html',
