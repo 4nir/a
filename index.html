@@ -41,6 +41,13 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // أي تحديث للموقع بيحدّث الصفحة لوحده من غير ما المستخدم يعمل أي حاجة
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
 }
 
 function starsStr(avg) {
