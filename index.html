@@ -49,10 +49,10 @@
   }
 
   /* app header */
-  .apphead { display: flex; gap: 18px; align-items: center; padding: 34px 0 20px; flex-wrap: wrap; }
+  .apphead { display: flex; gap: 18px; align-items: center; padding: 30px 0 22px; flex-wrap: wrap; }
   .apphead img.icon { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
   .apphead .info { flex: 1; min-width: 220px; }
-  .apphead h1 { font-size: clamp(24px, 5vw, 34px); font-weight: 900; }
+  .apphead h1 { font-size: clamp(24px, 5vw, 34px); font-weight: 900; line-height: 1.3; }
   .apphead .dev { color: var(--mint); font-size: 13.5px; font-weight: 700; }
   .apphead .sub { color: var(--ink2); font-size: 13.5px; }
   .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
@@ -63,6 +63,7 @@
   .chip.free { color: var(--mint); border-color: rgba(79,227,176,.4); }
   .chip.review { color: var(--amber); border-color: rgba(255,207,110,.4); }
 
+  .dlbox { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .btn {
     display: inline-block; text-decoration: none; border: none; cursor: pointer;
     font-family: inherit; font-weight: 800; font-size: 15.5px;
@@ -77,33 +78,41 @@
     border: 1px dashed rgba(255,255,255,.25); color: var(--ink2);
     pointer-events: none;
   }
-  .dl-note { font-size: 12px; color: var(--ink2); margin-top: 8px; }
+  .dl-note { font-size: 12px; color: var(--ink2); max-width: 240px; }
 
   /* rating summary bar */
   .ratebar {
-    display: flex; gap: 26px; align-items: center; flex-wrap: wrap;
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
     background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 18px; padding: 16px 22px; margin: 6px 0 10px;
+    border-radius: 18px; padding: 14px 6px; margin: 4px 0 0;
   }
-  .ratebar .cell { text-align: center; min-width: 76px; }
-  .ratebar .num { font-size: 26px; font-weight: 900; }
+  .ratebar .cell { text-align: center; min-width: 0; padding: 2px 8px; }
+  .ratebar .cell + .cell { border-inline-start: 1px solid var(--card-border); }
+  .ratebar .num { font-size: 24px; font-weight: 900; line-height: 1.3; }
   .ratebar .lbl { font-size: 11.5px; color: var(--ink2); }
-  .ratebar .sep { width: 1px; align-self: stretch; background: var(--card-border); }
-  .stars { color: var(--amber); font-size: 17px; letter-spacing: 2px; }
+  .stars { color: var(--amber); font-size: 16px; letter-spacing: 2px; }
 
   /* sections */
-  section { margin-top: 34px; }
-  section h2 { font-size: 19px; font-weight: 900; margin-bottom: 12px; }
-  section h2 small { color: var(--ink2); font-weight: 600; font-size: 12.5px; margin-inline-start: 8px; }
+  section { margin-top: 40px; }
+  section h2 {
+    font-size: 19px; font-weight: 900; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  section h2::before {
+    content: ""; width: 4px; height: 20px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--violet), var(--mint));
+    flex: none;
+  }
+  section h2 small { color: var(--ink2); font-weight: 600; font-size: 12.5px; }
 
   .shots { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
   .shots img {
-    height: 340px; border-radius: 16px; border: 1px solid var(--card-border);
+    height: clamp(260px, 62vw, 340px); border-radius: 16px; border: 1px solid var(--card-border);
     scroll-snap-align: start; box-shadow: 0 8px 20px rgba(0,0,0,.35);
   }
 
-  .about p { color: var(--ink2); font-size: 14.5px; margin-bottom: 10px; }
-  ul.feat { list-style: none; display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
+  .about p { color: var(--ink2); font-size: 14.5px; margin-bottom: 12px; }
+  ul.feat { list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--ink2); }
   ul.feat li::before { content: "✓"; color: var(--mint); margin-left: 8px; font-weight: 700; }
 
   /* rating widget */
@@ -126,14 +135,31 @@
   .reviews-note { color: var(--ink2); font-size: 13px; margin-bottom: 12px; }
   .reviews-note b { color: var(--ink); }
 
+  .info-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 18px; padding: 8px 18px;
+  }
   table.info { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  table.info td { padding: 9px 4px; border-bottom: 1px solid var(--card-border); }
+  table.info td { padding: 10px 4px; border-bottom: 1px solid var(--card-border); }
   table.info td:first-child { color: var(--ink2); width: 40%; }
   table.info td:last-child { font-weight: 700; }
   table.info tr:last-child td { border-bottom: none; }
 
-  footer { text-align: center; color: var(--ink2); font-size: 12px; padding: 26px 0 40px; border-top: 1px solid var(--card-border); margin-top: 40px; }
+  footer { text-align: center; color: var(--ink2); font-size: 12px; padding: 26px 0 40px; border-top: 1px solid var(--card-border); margin-top: 44px; }
   footer a { color: var(--mint); text-decoration: none; font-weight: 700; direction: ltr; display: inline-block; }
+
+  /* mobile */
+  @media (max-width: 600px) {
+    .apphead { flex-direction: column; text-align: center; gap: 14px; padding: 26px 0 18px; }
+    .apphead .info { min-width: 0; }
+    .apphead .chips { justify-content: center; }
+    .dlbox { width: 100%; align-items: stretch; }
+    .dlbox .btn { display: block; text-align: center; }
+    .dl-note { max-width: none; text-align: center; }
+    .ratebar .num { font-size: 20px; }
+    .ratebar .stars { font-size: 13px; letter-spacing: 1px; }
+    section { margin-top: 34px; }
+  }
 </style>
 </head>
 <body>
@@ -157,7 +183,7 @@
         <span class="chip free">بدون إعلانات</span>
       </div>
     </div>
-    <div>
+    <div class="dlbox">
       <a class="btn" id="dl" href="#" >تحميل</a>
       <div class="dl-note" id="dl-note">APK مباشر · الإصدار v4.1.3</div>
     </div>
@@ -165,9 +191,7 @@
 
   <div class="ratebar">
     <div class="cell"><div class="num" id="avg">—</div><div class="stars" id="avg-stars">☆☆☆☆☆</div><div class="lbl" id="votes">مفيش تقييمات لسه</div></div>
-    <div class="sep"></div>
     <div class="cell"><div class="num">v4.1.3</div><div class="lbl">الإصدار الحالي</div></div>
-    <div class="sep"></div>
     <div class="cell"><div class="num">8 ميجا</div><div class="lbl">حجم التحميل تقريباً</div></div>
   </div>
 
@@ -213,15 +237,17 @@
 
   <section>
     <h2>معلومات إضافية</h2>
-    <table class="info">
-      <tr><td>المطور</td><td>Anir</td></tr>
-      <tr><td>الإصدار</td><td>v4.1.3</td></tr>
-      <tr><td>آخر تحديث</td><td>30 نوفمبر 2026</td></tr>
-      <tr><td>الحجم</td><td>حوالي 8 ميجابايت</td></tr>
-      <tr><td>النظام</td><td>أندرويد</td></tr>
-      <tr><td>السعر</td><td>مجاني، بدون إعلانات</td></tr>
-      <tr><td>الدعم</td><td><a href="https://t.me/k9_9i" style="color:var(--mint);direction:ltr;display:inline-block">t.me/k9_9i</a></td></tr>
-    </table>
+    <div class="info-card">
+      <table class="info">
+        <tr><td>المطور</td><td>Anir</td></tr>
+        <tr><td>الإصدار</td><td>v4.1.3</td></tr>
+        <tr><td>آخر تحديث</td><td>30 نوفمبر 2026</td></tr>
+        <tr><td>الحجم</td><td>حوالي 8 ميجابايت</td></tr>
+        <tr><td>النظام</td><td>أندرويد</td></tr>
+        <tr><td>السعر</td><td>مجاني، بدون إعلانات</td></tr>
+        <tr><td>الدعم</td><td><a href="https://t.me/k9_9i" style="color:var(--mint);direction:ltr;display:inline-block">t.me/k9_9i</a></td></tr>
+      </table>
+    </div>
   </section>
 
   <footer>
