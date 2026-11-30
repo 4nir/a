@@ -1,9 +1,11 @@
-/* Service worker — متجر تطبيقاتنا */
-const CACHE = 'anir-store-v1';
+/* Service worker — متجر تطبيقاتنا
+   v2: code (HTML/CSS/JS/apps.json) is network-first so updates always reach
+   clients; images are stale-while-revalidate. Old caches deleted on activate. */
+const CACHE = 'anir-store-v2';
 const PRECACHE = [
   './',
   'index.html',
-  'style.css',
+  'style.css?v=3',
   'apps.json',
   'manifest.webmanifest',
   'app/index.html',
@@ -31,35 +33,40 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+function networkFirst(request) {
+  return fetch(request)
+    .then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(request, copy));
+      }
+      return res;
+    })
+    .catch(() => caches.match(request, { ignoreSearch: true }).then((r) => r || caches.match('./')));
+}
+
+function staleWhileRevalidate(request) {
+  return caches.match(request).then((cached) => {
+    const fresh = fetch(request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(request, copy));
+        }
+        return res;
+      })
+      .catch(() => cached);
+    return cached || fresh;
+  });
+}
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
 
-  // apps.json + page navigations: network first, cache fallback
-  if (url.pathname.endsWith('/apps.json') || e.request.mode === 'navigate') {
-    e.respondWith(
-      fetch(e.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
-          return res;
-        })
-        .catch(() => caches.match(e.request).then((r) => r || caches.match('./')))
-    );
-    return;
-  }
+  const isCode = e.request.mode === 'navigate'
+    || url.pathname.endsWith('/apps.json')
+    || /\.(css|js|webmanifest|json)$/.test(url.pathname);
 
-  // static assets: cache first
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(e.request).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      });
-    })
-  );
+  e.respondWith(isCode ? networkFirst(e.request) : staleWhileRevalidate(e.request));
 });
