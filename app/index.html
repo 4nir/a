@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطبيق | متجر تطبيقاتنا</title>
+<meta name="description" content="حمّل التطبيق مباشرة من متجر تطبيقاتنا.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="logo">⚡</span> متجر تطبيقاتنا</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <a class="backlink" href="../">كل التطبيقات ←</a>
+
+  <div id="content" hidden>
+
+    <header class="apphead">
+      <img class="icon" id="a-icon" src="" alt="">
+      <div class="info">
+        <h1 id="a-name"></h1>
+        <div class="dev" id="a-dev"></div>
+        <div class="sub" id="a-tagline"></div>
+        <div class="chips" id="a-chips"></div>
+      </div>
+      <div class="dlbox">
+        <a class="btn" id="dl" href="#">تحميل</a>
+        <div class="dl-note" id="dl-note"></div>
+      </div>
+    </header>
+
+    <div class="ratebar">
+      <div class="cell"><div class="num" id="avg">—</div><div class="stars" id="avg-stars">☆☆☆☆☆</div><div class="lbl" id="votes">مفيش تقييمات لسه</div></div>
+      <div class="cell"><div class="num" id="a-version"></div><div class="lbl">الإصدار الحالي</div></div>
+      <div class="cell"><div class="num" id="a-size"></div><div class="lbl">حجم التحميل تقريباً</div></div>
+    </div>
+
+    <section id="shots-sec" hidden>
+      <h2>لقطات الشاشة</h2>
+      <div class="shots" id="shots"></div>
+    </section>
+
+    <section class="about">
+      <h2>عن التطبيق</h2>
+      <p id="a-desc"></p>
+      <ul class="feat" id="a-feat"></ul>
+    </section>
+
+    <section id="rate-sec" hidden>
+      <h2>قيّم التطبيق</h2>
+      <div class="ratebox">
+        <div class="ask" id="rate-ask"></div>
+        <div class="pick" id="pick">
+          <button data-s="1" aria-label="نجمة واحدة">★</button>
+          <button data-s="2" aria-label="نجمتين">★</button>
+          <button data-s="3" aria-label="3 نجوم">★</button>
+          <button data-s="4" aria-label="4 نجوم">★</button>
+          <button data-s="5" aria-label="5 نجوم">★</button>
+        </div>
+        <div class="thanks" id="thanks" hidden>شكراً! تقييمك اتسجل.</div>
+      </div>
+    </section>
+
+    <section id="reviews-sec" hidden>
+      <h2>المراجعات والتعليقات <small>بتسجيل دخول GitHub</small></h2>
+      <div class="reviews-note">المراجعات بتتدار عن طريق GitHub Discussions على صفحة المشروع. <b>اكتب رأيك في التطبيق أو مشكلة واجهتك.</b></div>
+      <div id="giscus-container"></div>
+    </section>
+
+    <section>
+      <h2>معلومات إضافية</h2>
+      <div class="info-card">
+        <table class="info" id="a-info"></table>
+      </div>
+    </section>
+
+    <footer>
+      متجر تطبيقاتنا · مستضاف على GitHub Pages · التطبيق متاح أيضاً للمراجعة على Uptodown وAPKPure
+    </footer>
+  </div>
+
+  <div class="notfound" id="notfound" hidden>
+    <h1>التطبيق مش موجود</h1>
+    <p>اللينك ده مش شغال أو التطبيق اتشال. <a href="../">ارجع لكل التطبيقات</a></p>
+  </div>
+</div>
+
+<script>
+const appId = new URLSearchParams(location.search).get('id');
+let APP = null;
+const state = { voted: 0 };
+
+fetch('../apps.json')
+  .then(r => r.json())
+  .then(data => {
+    APP = (data.apps || []).find(a => a.id === appId);
+    if (!APP) { document.getElementById('notfound').hidden = false; return; }
+    renderApp();
+  })
+  .catch(() => { document.getElementById('notfound').hidden = false; });
+
+function renderApp() {
+  document.title = APP.name + ' | متجر تطبيقاتنا';
+  const icon = document.getElementById('a-icon');
+  icon.src = '../' + APP.icon;
+  icon.alt = 'أيقونة ' + APP.name;
+  document.getElementById('a-name').textContent = APP.name;
+  document.getElementById('a-dev').textContent = APP.dev || '';
+  document.getElementById('a-tagline').textContent = APP.tagline || '';
+  document.getElementById('a-chips').innerHTML = (APP.badges || []).map(b => '<span class="chip free">' + b + '</span>').join('');
+
+  const dl = document.getElementById('dl');
+  dl.href = APP.downloadUrl;
+  dl.setAttribute('download', '');
+  document.getElementById('dl-note').textContent = APP.downloadNote || '';
+
+  document.getElementById('a-version').textContent = APP.version || '—';
+  document.getElementById('a-size').textContent = APP.size || '—';
+
+  if ((APP.screenshots || []).length) {
+    document.getElementById('shots-sec').hidden = false;
+    document.getElementById('shots').innerHTML = APP.screenshots
+      .map((s, i) => '<img src="../' + s + '" alt="لقطة شاشة ' + (i + 1) + ' من تطبيق ' + APP.name + '">').join('');
+  }
+
+  document.getElementById('a-desc').textContent = APP.description || '';
+  document.getElementById('a-feat').innerHTML = (APP.features || []).map(f => '<li>' + f + '</li>').join('');
+
+  const rows = [
+    ['المطور', APP.dev], ['الإصدار', APP.version], ['آخر تحديث', APP.updated],
+    ['الحجم', APP.sizeFull], ['النظام', APP.os], ['السعر', APP.price]
+  ].filter(r => r[1]);
+  if (APP.support) rows.push(['الدعم', '<a href="' + APP.support + '">' + APP.support.replace(/^https?:\/\//, '') + '</a>']);
+  document.getElementById('a-info').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+
+  document.getElementById('content').hidden = false;
+
+  try { state.voted = parseInt(localStorage.getItem(APP.id + '-vote') || '0', 10) || 0; } catch (e) {}
+  loadRating();
+  loadGiscus();
+}
+
+/* ===== Star ratings (Supabase) — يتفعّل من apps.json بعد الموافقة ===== */
+function paintStars(n) {
+  document.querySelectorAll('#pick button').forEach(b => {
+    b.classList.toggle('on', parseInt(b.dataset.s, 10) <= n);
+  });
+  const avg = parseFloat(document.getElementById('avg').dataset.v || '0');
+  const full = Math.round(avg);
+  document.getElementById('avg-stars').textContent = '★★★★★☆☆☆☆☆'.slice(5 - full, 10 - full);
+}
+
+async function loadRating() {
+  const R = APP.ratings;
+  if (!R) return;
+  document.getElementById('rate-sec').hidden = false;
+  document.getElementById('rate-ask').textContent = 'إيه رأيك في ' + APP.name + '؟';
+  try {
+    const res = await fetch(R.url + '/rest/v1/' + R.table + '?app=eq.' + APP.id + '&select=stars', {
+      headers: { apikey: R.anonKey, Authorization: 'Bearer ' + R.anonKey }
+    });
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length) {
+      const sum = rows.reduce((t, r) => t + r.stars, 0);
+      const avg = sum / rows.length;
+      const a = document.getElementById('avg');
+      a.textContent = avg.toFixed(1);
+      a.dataset.v = avg;
+      document.getElementById('votes').textContent = rows.length + (rows.length >= 3 && rows.length <= 10 ? ' تقييمات' : ' تقييم');
+      paintStars(0);
+    }
+  } catch (e) { /* ratings unavailable */ }
+  if (state.voted) {
+    paintStars(state.voted);
+    document.getElementById('thanks').hidden = false;
+    document.getElementById('thanks').textContent = 'تقييمك: ' + state.voted + ' من 5';
+  }
+}
+
+document.getElementById('pick').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  const R = APP && APP.ratings;
+  if (!b || !R) return;
+  const s = parseInt(b.dataset.s, 10);
+  paintStars(s);
+  try {
+    await fetch(R.url + '/rest/v1/' + R.table, {
+      method: 'POST',
+      headers: { apikey: R.anonKey, Authorization: 'Bearer ' + R.anonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ app: APP.id, stars: s })
+    });
+    try { localStorage.setItem(APP.id + '-vote', String(s)); } catch (e2) {}
+    state.voted = s;
+    document.getElementById('thanks').hidden = false;
+    document.getElementById('thanks').textContent = 'شكراً! تقييمك اتسجل.';
+    loadRating();
+  } catch (e2) {
+    document.getElementById('thanks').hidden = false;
+    document.getElementById('thanks').textContent = 'التقييم مش متاح دلوقتي، جرب بعدين.';
+  }
+});
+
+/* ===== Giscus reviews — يتفعّل من apps.json بعد الموافقة ===== */
+function loadGiscus() {
+  if (!APP.giscus) return;
+  document.getElementById('reviews-sec').hidden = false;
+  const g = document.createElement('script');
+  g.src = 'https://giscus.app/client.js';
+  g.async = true; g.crossOrigin = 'anonymous';
+  g.setAttribute('data-repo', APP.giscus.repo);
+  g.setAttribute('data-repo-id', APP.giscus.repoId);
+  g.setAttribute('data-category', APP.giscus.category);
+  g.setAttribute('data-category-id', APP.giscus.categoryId);
+  g.setAttribute('data-mapping', 'specific');
+  g.setAttribute('data-term', 'مراجعات ' + APP.name);
+  g.setAttribute('data-strict', '0');
+  g.setAttribute('data-reactions-enabled', '1');
+  g.setAttribute('data-emit-metadata', '0');
+  g.setAttribute('data-input-position', 'top');
+  g.setAttribute('data-theme', 'dark');
+  g.setAttribute('data-lang', 'ar');
+  document.getElementById('giscus-container').appendChild(g);
+}
+</script>
+</body>
+</html>

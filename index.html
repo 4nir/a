@@ -3,370 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تنزيل | متجر تطبيقاتنا</title>
-<meta name="description" content="حمّل تطبيق تنزيل لأندرويد: مدير تحميلات كامل، مجاني وبدون إعلانات.">
+<title>متجر تطبيقاتنا</title>
+<meta name="description" content="متجر تطبيقاتنا: حمّل تطبيقاتنا لأندرويد مباشرة، مجاناً وبدون إعلانات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0a0e1d;
-    --card: rgba(255,255,255,.05);
-    --card-border: rgba(255,255,255,.09);
-    --ink: #eef1ff;
-    --ink2: #9aa2c0;
-    --violet: #7c5cff;
-    --mint: #4fe3b0;
-    --amber: #ffcf6e;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body {
-    font-family: 'Cairo', system-ui, sans-serif;
-    background:
-      radial-gradient(1000px 500px at 90% -5%, rgba(124,92,255,.20), transparent 60%),
-      radial-gradient(800px 500px at 0% 105%, rgba(79,227,176,.10), transparent 55%),
-      var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    line-height: 1.75;
-  }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 18px; }
-
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(10,14,29,.85);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--card-border);
-  }
-  .topbar .wrap { display: flex; align-items: center; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 19px; }
-  .brand .logo {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--violet), #b07bff);
-    display: grid; place-items: center; font-size: 18px;
-    box-shadow: 0 4px 14px rgba(124,92,255,.4);
-  }
-
-  /* app header */
-  .apphead { display: flex; gap: 18px; align-items: center; padding: 30px 0 22px; flex-wrap: wrap; }
-  .apphead img.icon { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
-  .apphead .info { flex: 1; min-width: 220px; }
-  .apphead h1 { font-size: clamp(24px, 5vw, 34px); font-weight: 900; line-height: 1.3; }
-  .apphead .dev { color: var(--mint); font-size: 13.5px; font-weight: 700; }
-  .apphead .sub { color: var(--ink2); font-size: 13.5px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-  .chip {
-    font-size: 11.5px; font-weight: 700; padding: 3px 11px; border-radius: 999px;
-    border: 1px solid var(--card-border); color: var(--ink2);
-  }
-  .chip.free { color: var(--mint); border-color: rgba(79,227,176,.4); }
-  .chip.review { color: var(--amber); border-color: rgba(255,207,110,.4); }
-
-  .dlbox { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .btn {
-    display: inline-block; text-decoration: none; border: none; cursor: pointer;
-    font-family: inherit; font-weight: 800; font-size: 15.5px;
-    padding: 13px 34px; border-radius: 14px;
-    background: linear-gradient(135deg, var(--violet), #a184ff);
-    color: #fff; box-shadow: 0 8px 22px rgba(124,92,255,.4);
-    transition: filter .15s ease, transform .15s ease;
-  }
-  .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .btn.soon {
-    background: transparent; box-shadow: none;
-    border: 1px dashed rgba(255,255,255,.25); color: var(--ink2);
-    pointer-events: none;
-  }
-  .dl-note { font-size: 12px; color: var(--ink2); max-width: 240px; }
-
-  /* rating summary bar */
-  .ratebar {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 18px; padding: 14px 6px; margin: 4px 0 0;
-  }
-  .ratebar .cell { text-align: center; min-width: 0; padding: 2px 8px; }
-  .ratebar .cell + .cell { border-inline-start: 1px solid var(--card-border); }
-  .ratebar .num { font-size: 24px; font-weight: 900; line-height: 1.3; }
-  .ratebar .lbl { font-size: 11.5px; color: var(--ink2); }
-  .stars { color: var(--amber); font-size: 16px; letter-spacing: 2px; }
-
-  /* sections */
-  section { margin-top: 40px; }
-  section h2 {
-    font-size: 19px; font-weight: 900; margin-bottom: 14px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  section h2::before {
-    content: ""; width: 4px; height: 20px; border-radius: 2px;
-    background: linear-gradient(180deg, var(--violet), var(--mint));
-    flex: none;
-  }
-  section h2 small { color: var(--ink2); font-weight: 600; font-size: 12.5px; }
-
-  .shots { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
-  .shots img {
-    height: clamp(260px, 62vw, 340px); border-radius: 16px; border: 1px solid var(--card-border);
-    scroll-snap-align: start; box-shadow: 0 8px 20px rgba(0,0,0,.35);
-  }
-
-  .about p { color: var(--ink2); font-size: 14.5px; margin-bottom: 12px; }
-  ul.feat { list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--ink2); }
-  ul.feat li::before { content: "✓"; color: var(--mint); margin-left: 8px; font-weight: 700; }
-
-  /* rating widget */
-  .ratebox {
-    background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 18px; padding: 20px 22px;
-  }
-  .ratebox .ask { font-weight: 800; margin-bottom: 8px; }
-  .ratebox .pick { display: flex; gap: 6px; direction: ltr; justify-content: flex-end; flex-direction: row-reverse; }
-  .ratebox .pick button {
-    background: none; border: none; font-size: 30px; cursor: pointer;
-    color: rgba(255,255,255,.22); transition: color .1s ease, transform .1s ease;
-    font-family: inherit; line-height: 1;
-  }
-  .ratebox .pick button:hover, .ratebox .pick button:hover ~ button,
-  .ratebox .pick button.on { color: var(--amber); }
-  .ratebox .pick button:active { transform: scale(1.2); }
-  .ratebox .thanks { color: var(--mint); font-size: 13px; font-weight: 700; margin-top: 6px; }
-
-  .reviews-note { color: var(--ink2); font-size: 13px; margin-bottom: 12px; }
-  .reviews-note b { color: var(--ink); }
-
-  .info-card {
-    background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 18px; padding: 8px 18px;
-  }
-  table.info { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  table.info td { padding: 10px 4px; border-bottom: 1px solid var(--card-border); }
-  table.info td:first-child { color: var(--ink2); width: 40%; }
-  table.info td:last-child { font-weight: 700; }
-  table.info tr:last-child td { border-bottom: none; }
-
-  footer { text-align: center; color: var(--ink2); font-size: 12px; padding: 26px 0 40px; border-top: 1px solid var(--card-border); margin-top: 44px; }
-  footer a { color: var(--mint); text-decoration: none; font-weight: 700; direction: ltr; display: inline-block; }
-
-  /* mobile */
-  @media (max-width: 600px) {
-    .apphead { flex-direction: column; text-align: center; gap: 14px; padding: 26px 0 18px; }
-    .apphead .info { min-width: 0; }
-    .apphead .chips { justify-content: center; }
-    .dlbox { width: 100%; align-items: stretch; }
-    .dlbox .btn { display: block; text-align: center; }
-    .dl-note { max-width: none; text-align: center; }
-    .ratebar .num { font-size: 20px; }
-    .ratebar .stars { font-size: 13px; letter-spacing: 1px; }
-    section { margin-top: 34px; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav class="topbar">
   <div class="wrap">
-    <div class="brand"><span class="logo">⚡</span> متجر تطبيقاتنا</div>
+    <a class="brand" href="./"><span class="logo">⚡</span> متجر تطبيقاتنا</a>
   </div>
 </nav>
 
 <div class="wrap">
 
-  <header class="apphead">
-    <img class="icon" src="icon-tanzeel.png" alt="أيقونة تنزيل">
-    <div class="info">
-      <h1>تنزيل</h1>
-      <div class="dev">Anir</div>
-      <div class="sub">مدير تحميلات لأندرويد</div>
-      <div class="chips">
-        <span class="chip free">مجاني</span>
-        <span class="chip free">بدون إعلانات</span>
-      </div>
-    </div>
-    <div class="dlbox">
-      <a class="btn" id="dl" href="#" >تحميل</a>
-      <div class="dl-note" id="dl-note">APK مباشر · الإصدار v4.1.3</div>
-    </div>
-  </header>
-
-  <div class="ratebar">
-    <div class="cell"><div class="num" id="avg">—</div><div class="stars" id="avg-stars">☆☆☆☆☆</div><div class="lbl" id="votes">مفيش تقييمات لسه</div></div>
-    <div class="cell"><div class="num">v4.1.3</div><div class="lbl">الإصدار الحالي</div></div>
-    <div class="cell"><div class="num">8 ميجا</div><div class="lbl">حجم التحميل تقريباً</div></div>
+  <div class="hero">
+    <h1>متجر تطبيقاتنا</h1>
+    <p>تطبيقاتنا لأندرويد — تحميل مباشر، مجاني وبدون إعلانات.</p>
   </div>
 
-  <section id="shots-sec" hidden>
-    <h2>لقطات الشاشة</h2>
-    <div class="shots" id="shots"></div>
-  </section>
-
-  <section class="about">
-    <h2>عن التطبيق</h2>
-    <p>تنزيل هو مدير تحميلات كامل لأندرويد: حمّل أي ملف من أي موقع بالمتصفح المدمج، ونظّم تحميلاتك في طوابير ذكية بأولويات وشروط للواي فاي والبطارية، وكمّل أي تحميل واقف حتى بعد إعادة تشغيل الموبايل. مجاني بالكامل ومن غير إعلانات.</p>
-    <ul class="feat">
-      <li>متصفح مدمج بيلتقط الفيديو وروابط HLS ويعرض تحميلها</li>
-      <li>حجب الإعلانات وقوائم حماية من التتبع</li>
-      <li>طوابير تحميل بأولويات وشروط واي فاي وبطارية وحد بيانات يومي</li>
-      <li>استئناف التحميل حتى بعد إعادة تشغيل الموبايل</li>
-      <li>تحميل مجمّع لروابط كتير بأنماط زي [1-10]</li>
-      <li>تنظيف الروابط من أجزاء التتبع وفحص صحة اللينك قبل التحميل</li>
-      <li>بحث وفلترة (فيديو/صوت/مستندات/أرشيف) وودجت للشاشة الرئيسية</li>
-    </ul>
-  </section>
-
-  <section id="rate-sec" hidden>
-    <h2>قيّم التطبيق</h2>
-    <div class="ratebox">
-      <div class="ask">إيه رأيك في تنزيل؟</div>
-      <div class="pick" id="pick">
-        <button data-s="1" aria-label="نجمة واحدة">★</button>
-        <button data-s="2" aria-label="نجمتين">★</button>
-        <button data-s="3" aria-label="3 نجوم">★</button>
-        <button data-s="4" aria-label="4 نجوم">★</button>
-        <button data-s="5" aria-label="5 نجوم">★</button>
-      </div>
-      <div class="thanks" id="thanks" hidden>شكراً! تقييمك اتسجل.</div>
-    </div>
-  </section>
-
-  <section id="reviews-sec" hidden>
-    <h2>المراجعات والتعليقات <small>بتسجيل دخول GitHub</small></h2>
-    <div class="reviews-note" id="reviews-note">المراجعات بتتدار عن طريق GitHub Discussions على صفحة المشروع. <b>اكتب رأيك في التطبيق أو مشكلة واجهتك.</b></div>
-    <div id="giscus-container"></div>
-  </section>
-
-  <section>
-    <h2>معلومات إضافية</h2>
-    <div class="info-card">
-      <table class="info">
-        <tr><td>المطور</td><td>Anir</td></tr>
-        <tr><td>الإصدار</td><td>v4.1.3</td></tr>
-        <tr><td>آخر تحديث</td><td>30 نوفمبر 2026</td></tr>
-        <tr><td>الحجم</td><td>حوالي 8 ميجابايت</td></tr>
-        <tr><td>النظام</td><td>أندرويد</td></tr>
-        <tr><td>السعر</td><td>مجاني، بدون إعلانات</td></tr>
-        <tr><td>الدعم</td><td><a href="https://t.me/k9_9i" style="color:var(--mint);direction:ltr;display:inline-block">t.me/k9_9i</a></td></tr>
-      </table>
-    </div>
-  </section>
+  <h2 class="section-title">التطبيقات <small id="apps-count"></small></h2>
+  <div class="apps-grid" id="grid"></div>
 
   <footer>
-    متجر تطبيقاتنا · مستضاف على GitHub Pages · التطبيق متاح أيضاً للمراجعة على Uptodown وAPKPure
+    متجر تطبيقاتنا · مستضاف على GitHub Pages
   </footer>
 </div>
 
 <script>
-/* ===== Config: يتملى وقت النشر ===== */
-const CONFIG = {
-  // لينك تحميل الـAPK من GitHub Releases (بيتفعّل بعد إنشاء الريليز)
-  downloadUrl: 'https://github.com/4nir/a/releases/download/v4.1.3/Tanzeel-v4.1.3.apk',
-  // Giscus (مراجعات عبر GitHub Discussions) — بيتفعّل بعد تفعيل Discussions على الريبو
-  giscus: null, // { repo: '4nir/REPO', repoId: '...', category: 'Reviews', categoryId: '...' }
-  // Supabase (نجوم التقييم) — بيتفعّل بعد موافقة المستخدم وإنشاء الجدول
-  ratings: null, // { url: 'https://PROJECT.supabase.co', anonKey: '...', table: 'ratings', app: 'tanzeel' }
-};
-
-/* ===== Download button ===== */
-const dl = document.getElementById('dl');
-if (CONFIG.downloadUrl) {
-  dl.href = CONFIG.downloadUrl;
-  dl.setAttribute('download', '');
-  document.getElementById('dl-note').textContent = 'APK مباشر · الإصدار v4.1.3 · بعد التحميل افتح الملف للتثبيت';
-} else {
-  dl.classList.add('soon');
-  dl.textContent = 'التحميل قريباً';
+function starsStr(avg) {
+  const full = Math.round(avg || 0);
+  return '★★★★★☆☆☆☆☆'.slice(5 - full, 10 - full);
 }
 
-/* ===== Screenshots ===== */
-const SCREENSHOTS = ['shot-1.jpg','shot-2.jpg','shot-3.jpg','shot-4.jpg','shot-5.jpg'];
-if (SCREENSHOTS.length) {
-  document.getElementById('shots-sec').hidden = false;
-  document.getElementById('shots').innerHTML =
-    SCREENSHOTS.map((s, i) => '<img src="' + s + '" alt="لقطة شاشة ' + (i + 1) + ' من تطبيق تنزيل">').join('');
-}
-
-/* ===== Star ratings (Supabase) ===== */
-const R = CONFIG.ratings;
-const state = { voted: 0 };
-try { state.voted = parseInt(localStorage.getItem('tanzeel-vote') || '0', 10) || 0; } catch (e) {}
-
-function paintStars(n) {
-  document.querySelectorAll('#pick button').forEach(b => {
-    b.classList.toggle('on', parseInt(b.dataset.s, 10) <= n);
+fetch('apps.json')
+  .then(r => r.json())
+  .then(data => {
+    const apps = data.apps || [];
+    document.getElementById('apps-count').textContent = apps.length ? '(' + apps.length + ')' : '';
+    document.getElementById('grid').innerHTML = apps.map(a => `
+      <a class="app-card" href="app/?id=${encodeURIComponent(a.id)}">
+        <img src="${a.icon}" alt="أيقونة ${a.name}">
+        <div class="ac-info">
+          <div class="ac-name">${a.name}</div>
+          <div class="ac-tag">${a.tagline || ''}</div>
+          <div class="ac-meta">
+            <span class="stars">${starsStr(a.avgRating)}</span>
+            <span>${a.version || ''}</span>
+            <span>·</span>
+            <span>${(a.badges || []).join(' · ')}</span>
+          </div>
+        </div>
+        <span class="ac-btn">فتح</span>
+      </a>
+    `).join('') || '<p style="color:var(--ink2)">مفيش تطبيقات لسه.</p>';
+  })
+  .catch(() => {
+    document.getElementById('grid').innerHTML = '<p style="color:var(--ink2)">حصلت مشكلة في تحميل قائمة التطبيقات.</p>';
   });
-  const avg = parseFloat(document.getElementById('avg').dataset.v || '0');
-  const full = Math.round(avg);
-  document.getElementById('avg-stars').textContent = '★★★★★☆☆☆☆☆'.slice(5 - full, 10 - full);
-}
-
-async function loadRating() {
-  if (!R) return;
-  document.getElementById('rate-sec').hidden = false;
-  try {
-    const res = await fetch(R.url + '/rest/v1/' + R.table + '?app=eq.' + R.app + '&select=stars', {
-      headers: { apikey: R.anonKey, Authorization: 'Bearer ' + R.anonKey }
-    });
-    const rows = await res.json();
-    if (Array.isArray(rows) && rows.length) {
-      const sum = rows.reduce((t, r) => t + r.stars, 0);
-      const avg = sum / rows.length;
-      const a = document.getElementById('avg');
-      a.textContent = avg.toFixed(1);
-      a.dataset.v = avg;
-      document.getElementById('votes').textContent = rows.length + (rows.length >= 3 && rows.length <= 10 ? ' تقييمات' : ' تقييم');
-      paintStars(0);
-    }
-  } catch (e) { /* ratings unavailable */ }
-  if (state.voted) {
-    paintStars(state.voted);
-    document.getElementById('thanks').hidden = false;
-    document.getElementById('thanks').textContent = 'تقييمك: ' + state.voted + ' من 5';
-  }
-}
-
-document.getElementById('pick').addEventListener('click', async (e) => {
-  const b = e.target.closest('button');
-  if (!b || !R) return;
-  const s = parseInt(b.dataset.s, 10);
-  paintStars(s);
-  try {
-    await fetch(R.url + '/rest/v1/' + R.table, {
-      method: 'POST',
-      headers: { apikey: R.anonKey, Authorization: 'Bearer ' + R.anonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ app: R.app, stars: s })
-    });
-    try { localStorage.setItem('tanzeel-vote', String(s)); } catch (e2) {}
-    state.voted = s;
-    document.getElementById('thanks').hidden = false;
-    document.getElementById('thanks').textContent = 'شكراً! تقييمك اتسجل.';
-    loadRating();
-  } catch (e2) {
-    document.getElementById('thanks').hidden = false;
-    document.getElementById('thanks').textContent = 'التقييم مش متاح دلوقتي، جرب بعدين.';
-  }
-});
-loadRating();
-
-/* ===== Giscus reviews ===== */
-if (CONFIG.giscus) {
-  document.getElementById('reviews-sec').hidden = false;
-  const g = document.createElement('script');
-  g.src = 'https://giscus.app/client.js';
-  g.async = true; g.crossOrigin = 'anonymous';
-  g.setAttribute('data-repo', CONFIG.giscus.repo);
-  g.setAttribute('data-repo-id', CONFIG.giscus.repoId);
-  g.setAttribute('data-category', CONFIG.giscus.category);
-  g.setAttribute('data-category-id', CONFIG.giscus.categoryId);
-  g.setAttribute('data-mapping', 'specific');
-  g.setAttribute('data-term', 'مراجعات تنزيل');
-  g.setAttribute('data-strict', '0');
-  g.setAttribute('data-reactions-enabled', '1');
-  g.setAttribute('data-emit-metadata', '0');
-  g.setAttribute('data-input-position', 'top');
-  g.setAttribute('data-theme', 'dark');
-  g.setAttribute('data-lang', 'ar');
-  document.getElementById('giscus-container').appendChild(g);
-}
 </script>
 </body>
 </html>
